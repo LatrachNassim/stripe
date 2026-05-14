@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model address {
+  id                String       @id @db.VarChar(255)
+  city              String       @db.VarChar(255)
+  country           String       @db.VarChar(2)
+  address           String       @db.VarChar(255)
+  additionalAddress String?      @db.VarChar(255)
+  postalCode        String       @db.VarChar(10)
+  state             String?      @db.VarChar(255)
+  customerId        String       @db.VarChar(30)
+  type              address_type
+  created_At        DateTime     @default(now()) @db.Timestamp(0)
+  updated_At        DateTime     @db.Timestamp(0)
+
+  @@index([customerId], map: "Address_customerId_fkey")
+}
+
+model customer {
+  id          String   @id @db.VarChar(30)
+  email       String   @unique(map: "Customer_email_key") @db.VarChar(255)
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  phone       String?  @db.VarChar(10)
+  created_At  DateTime @default(now()) @db.Timestamp(0)
+  updated_At  DateTime @db.Timestamp(0)
+}
+
+model invoice {
+  id              String         @id @db.VarChar(255)
+  customerId      String         @db.VarChar(30)
+  periodStart     DateTime       @db.Timestamp(0)
+  periodEnd       DateTime       @db.Timestamp(0)
+  status          invoice_status
+  total           Int
+  amoundPaid      Int
+  amoundOverPaid  Int
+  amoundShipping  Int
+  amoundRemaining Int
+  dueDate         DateTime       @db.Timestamp(0)
+  created_At      DateTime       @default(now()) @db.Timestamp(0)
+  updated_AT      DateTime       @db.Timestamp(0)
+
+  @@index([customerId], map: "Invoice_customerId_fkey")
+}
+
+model price {
+  id         String     @id @db.VarChar(30)
+  type       price_type
+  unitamound Int
+  curenncy   String     @db.VarChar(3)
+  created_At DateTime   @default(now()) @db.Timestamp(0)
+  updated_AT DateTime   @db.Timestamp(0)
+}
+
+model subscription {
+  id          String              @id @db.VarChar(30)
+  currency    String              @db.VarChar(3)
+  renewCycle  DateTime?           @db.Timestamp(0)
+  status      subscription_status
+  customerId  String              @db.VarChar(30)
+  startDate   DateTime            @db.Timestamp(0)
+  trialEnd    DateTime?           @db.Timestamp(0)
+  cancelAt    DateTime?           @db.Timestamp(0)
+  trialStart  DateTime?           @db.Timestamp(0)
+  cancelledAt DateTime?           @db.Timestamp(0)
+  created_At  DateTime            @default(now()) @db.Timestamp(0)
+  updated_AT  DateTime            @db.Timestamp(0)
+
+  @@index([customerId], map: "Subscription_customerId_fkey")
+}
+
+model subscriptionitem {
+  id             String                  @id @db.VarChar(30)
+  priceId        String                  @db.VarChar(30)
+  quantity       Int
+  status         subscriptionitem_status
+  periodStart    DateTime                @db.Timestamp(0)
+  periodEnd      DateTime                @db.Timestamp(0)
+  subscriptionId String                  @db.VarChar(30)
+  created_At     DateTime                @default(now()) @db.Timestamp(0)
+  updated_AT     DateTime                @db.Timestamp(0)
+
+  @@index([priceId], map: "SubscriptionItem_priceId_fkey")
+  @@index([subscriptionId], map: "SubscriptionItem_subscriptionId_fkey")
+}
+
+enum price_type {
+  payment
+  reccuring
+}
+
+enum subscription_status {
+  incomplete
+  incomplete_expired
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+  paused
+}
+
+enum subscriptionitem_status {
+  incomplete
+  incomplete_expired
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+  paused
+}
+
+enum invoice_status {
+  draft
+  open
+  incollectible
+  void
+}
+
+enum address_type {
+  billing
+  delivery
+}
+
+
